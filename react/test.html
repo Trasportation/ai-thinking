@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerbLoader — React</title>
+  <script crossorigin="anonymous" src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L"></script>
+  <script crossorigin="anonymous" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm"></script>
+  <script crossorigin="anonymous" src="https://unpkg.com/@babel/standalone@8.0.2/babel.min.js" integrity="sha384-Q5kiNQgNxFWj4chn0u4b9oIbGap7QCo0UxLpeajIrR9ONNqk9udAsXWeeK1jA3Fr"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0f11;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e5e7eb;
+      padding: 3.5rem 1.5rem 5rem;
+    }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    /* ── header ── */
+    .page-header {
+      text-align: center;
+    }
+    .page-header h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #f4f4f5;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .page-header p {
+      color: #52525b;
+      font-size: 0.95rem;
+      margin-top: 0.6rem;
+    }
+
+    /* ── demo card (rendered by React into #root) ── */
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 2.5rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .loader-area {
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verb-loader {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.6rem;
+      font-weight: 500;
+      color: #f4f4f5;
+      letter-spacing: 0.04em;
+    }
+
+    .placeholder {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.6rem;
+      color: #3f3f46;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      padding: 0.55rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    button:active { opacity: 0.7; }
+
+    .btn-start { background: #6366f1; color: #fff; }
+    .btn-stop  { background: #27272a; color: #a1a1aa; border: 1px solid #3f3f46; }
+
+    .status {
+      font-size: 0.78rem;
+      color: #52525b;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── code section ── */
+    .code-section {
+      width: 100%;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid #27272a;
+      background: #1c1c1f;
+    }
+    .code-header .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #52525b;
+    }
+    .code-header .lang-tag {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+    }
+
+    pre {
+      padding: 1.5rem;
+      overflow-x: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: #d4d4d8;
+      tab-size: 2;
+    }
+
+    .kw  { color: #c084fc; }
+    .str { color: #86efac; }
+    .cmt { color: #4b5563; }
+    .fn  { color: #67e8f9; }
+    .cls { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="page-header">
+      <h1>React</h1>
+      <p>VerbLoader — typewriter verb animation</p>
+    </header>
+
+    <div id="root"></div>
+
+    <section class="code-section">
+      <div class="code-header">
+        <span class="label">Integration example</span>
+        <span class="lang-tag">JSX</span>
+      </div>
+      <pre><code><span class="kw">import</span> { <span class="fn">useRef</span> } <span class="kw">from</span> <span class="str">'react'</span>
+<span class="kw">import</span> <span class="cls">VerbLoader</span> <span class="kw">from</span> <span class="str">'./VerbLoader'</span>
+
+<span class="kw">const</span> verbs = [<span class="str">'Computing'</span>, <span class="str">'Thinking'</span>, <span class="str">'Processing'</span>]
+
+<span class="kw">export default function</span> <span class="fn">App</span>() {
+  <span class="kw">const</span> loaderRef = <span class="fn">useRef</span>(<span class="kw">null</span>)
+
+  <span class="kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="cls">VerbLoader</span> ref={loaderRef} verbs={verbs} /&gt;
+      &lt;button type=<span class="str">"button"</span> onClick={() =&gt; loaderRef.current?.<span class="fn">start</span>()}&gt;Start&lt;/button&gt;
+      &lt;button type=<span class="str">"button"</span> onClick={() =&gt; loaderRef.current?.<span class="fn">stop</span>()}&gt;Stop&lt;/button&gt;
+    &lt;/&gt;
+  )
+}</code></pre>
+    </section>
+
+  </div>
+
+  <script type="text/babel">
+    const { useRef, useState, useEffect, forwardRef, useImperativeHandle } = React
+
+    const STEP_MS = 60
+    const HOLD_MS = 3000
+    const CURSOR = '█'
+
+    const VerbLoader = forwardRef(function VerbLoader({ verbs, className = '' }, ref) {
+      const [visible, setVisible] = useState(false)
+      const spanRef = useRef(null)
+      const stateRef = useRef({
+        running: false,
+        pool: [],
+        current: '',
+        frameTimer: null,
+        holdTimer: null,
+      })
+
+      const refill = () => {
+        const s = stateRef.current
+        s.pool = [...verbs]
+        for (let i = s.pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[s.pool[i], s.pool[j]] = [s.pool[j], s.pool[i]]
+        }
+        if (s.current && s.pool[0] === s.current) s.pool.push(s.pool.shift())
+      }
+
+      const next = () => {
+        const s = stateRef.current
+        if (!s.pool.length) refill()
+        return s.pool.shift()
+      }
+
+      const animateTo = (target, done) => {
+        const s = stateRef.current
+        clearTimeout(s.frameTimer)
+        const el = spanRef.current
+        if (!el) return
+
+        const from = s.current
+        const maxLen = Math.max(from.length, target.length)
+        let pos = 0
+
+        const step = () => {
+          if (pos >= maxLen) {
+            s.current = target
+            el.textContent = target + '...'
+            done()
+            return
+          }
+
+          const chars = []
+          for (let i = 0; i < maxLen; i++) {
+            if (i < pos) {
+              if (i < target.length) chars.push(target[i])
+            } else if (i === pos) {
+              chars.push(CURSOR)
+            } else {
+              if (i < from.length) chars.push(from[i])
+            }
+          }
+          el.textContent = chars.join('') + '...'
+
+          pos++
+          s.frameTimer = setTimeout(step, STEP_MS)
+        }
+
+        step()
+      }
+
+      const cycle = () => {
+        const s = stateRef.current
+        const word = next()
+        animateTo(word, () => {
+          if (!s.running) return
+          s.holdTimer = setTimeout(() => {
+            if (s.running) cycle()
+          }, HOLD_MS)
+        })
+      }
+
+      useImperativeHandle(ref, () => ({
+        start() {
+          const s = stateRef.current
+          if (s.running) return
+          s.running = true
+          setVisible(true)
+          cycle()
+        },
+        stop() {
+          const s = stateRef.current
+          s.running = false
+          clearTimeout(s.frameTimer)
+          clearTimeout(s.holdTimer)
+          s.current = ''
+          s.pool = []
+          if (spanRef.current) spanRef.current.textContent = ''
+          setVisible(false)
+        },
+      }))
+
+      useEffect(() => {
+        return () => {
+          const s = stateRef.current
+          clearTimeout(s.frameTimer)
+          clearTimeout(s.holdTimer)
+        }
+      }, [])
+
+      return (
+        <span
+          className={`verb-loader${className ? ` ${className}` : ''}`}
+          style={{ display: visible ? 'inline-block' : 'none' }}
+          ref={spanRef}
+        />
+      )
+    })
+
+    function App({ verbs }) {
+      const loaderRef = useRef(null)
+      const [status, setStatus] = useState('idle')
+
+      return (
+        <div className="card">
+          <div className="loader-area">
+            {status === 'idle' && <span className="placeholder">———</span>}
+            <VerbLoader ref={loaderRef} verbs={verbs} />
+          </div>
+
+          <div className="controls">
+            <button type="button" className="btn-start" onClick={() => { loaderRef.current?.start(); setStatus('running') }}>Start</button>
+            <button type="button" className="btn-stop"  onClick={() => { loaderRef.current?.stop();  setStatus('idle')    }}>Stop</button>
+          </div>
+
+          <span className="status">{status}</span>
+        </div>
+      )
+    }
+
+    fetch('../verbs.json')
+      .then(r => r.json())
+      .then(data => {
+        ReactDOM.createRoot(document.getElementById('root')).render(
+          <App verbs={data.verbs} />
+        )
+      })
+  </script>
+</body>
+</html>

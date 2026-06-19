@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerbLoader — JavaScript</title>
+  <link rel="stylesheet" href="VerbLoader.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0f11;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e5e7eb;
+      padding: 3.5rem 1.5rem 5rem;
+    }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    /* ── header ── */
+    .page-header {
+      text-align: center;
+    }
+    .page-header h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #f4f4f5;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .page-header p {
+      color: #52525b;
+      font-size: 0.95rem;
+      margin-top: 0.6rem;
+    }
+
+    /* ── demo card ── */
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 2.5rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .loader-area {
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verb-loader {
+      color: #f4f4f5;
+      font-size: 1.6rem;
+    }
+
+    .placeholder {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.6rem;
+      color: #3f3f46;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      padding: 0.55rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    button:active { opacity: 0.7; }
+
+    #btn-start { background: #6366f1; color: #fff; }
+    #btn-stop  { background: #27272a; color: #a1a1aa; border: 1px solid #3f3f46; }
+
+    .status {
+      font-size: 0.78rem;
+      color: #52525b;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── code section ── */
+    .code-section {
+      width: 100%;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid #27272a;
+      background: #1c1c1f;
+    }
+    .code-header .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #52525b;
+    }
+    .code-header .lang-tag {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+    }
+
+    pre {
+      padding: 1.5rem;
+      overflow-x: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: #d4d4d8;
+      tab-size: 2;
+    }
+
+    .kw  { color: #c084fc; }
+    .str { color: #86efac; }
+    .cmt { color: #4b5563; }
+    .fn  { color: #67e8f9; }
+    .cls { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="page-header">
+      <h1>JavaScript</h1>
+      <p>VerbLoader — typewriter verb animation</p>
+    </header>
+
+    <div class="card">
+      <div class="loader-area">
+        <span id="placeholder" class="placeholder">———</span>
+        <span id="loader"></span>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-start">Start</button>
+        <button type="button" id="btn-stop">Stop</button>
+      </div>
+
+      <span class="status" id="status">idle</span>
+    </div>
+
+    <section class="code-section">
+      <div class="code-header">
+        <span class="label">Integration example</span>
+        <span class="lang-tag">JS</span>
+      </div>
+      <pre><code><span class="cmt">// 1. Add the CSS and a target element</span>
+&lt;link rel=<span class="str">"stylesheet"</span> href=<span class="str">"VerbLoader.css"</span> /&gt;
+&lt;span id=<span class="str">"loader"</span>&gt;&lt;/span&gt;
+
+<span class="cmt">// 2. Import and use</span>
+&lt;script <span class="cls">type</span>=<span class="str">"module"</span>&gt;
+  <span class="kw">import</span> { <span class="cls">VerbLoader</span> } <span class="kw">from</span> <span class="str">'./VerbLoader.js'</span>
+
+  <span class="kw">const</span> verbs = [<span class="str">'Computing'</span>, <span class="str">'Thinking'</span>, <span class="str">'Processing'</span>]
+  <span class="kw">const</span> loader = <span class="kw">new</span> <span class="cls">VerbLoader</span>(
+    document.<span class="fn">getElementById</span>(<span class="str">'loader'</span>), verbs
+  )
+
+  loader.<span class="fn">start</span>()  <span class="cmt">// show and begin cycling</span>
+  loader.<span class="fn">stop</span>()   <span class="cmt">// hide</span>
+&lt;/script&gt;</code></pre>
+    </section>
+
+  </div>
+
+  <script type="module">
+    import { VerbLoader } from './VerbLoader.js'
+
+    const loaderEl = document.getElementById('loader')
+    const placeholder = document.getElementById('placeholder')
+    const status = document.getElementById('status')
+    const btnStart = document.getElementById('btn-start')
+    const btnStop = document.getElementById('btn-stop')
+
+    const data = await fetch('../verbs.json').then(r => r.json())
+    const loader = new VerbLoader(loaderEl, data.verbs)
+
+    btnStart.addEventListener('click', () => {
+      placeholder.style.display = 'none'
+      loader.start()
+      status.textContent = 'running'
+    })
+
+    btnStop.addEventListener('click', () => {
+      loader.stop()
+      placeholder.style.display = ''
+      status.textContent = 'idle'
+    })
+  </script>
+</body>
+</html>
